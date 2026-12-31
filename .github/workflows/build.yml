@@ -15,6 +15,7 @@ jobs:
           git -C KernelSU-Next checkout v3.4.0-legacy
           mkdir toolchain
           curl -fL https://github.com/XSans0/WeebX-Clang/releases/download/WeebX-Clang-20.0.0git-release/WeebX-Clang-20.0.0git.tar.gz | tar xz -C toolchain
+          sed -i "/typedef unsigned int __poll_t;/d" drivers/kernelsu/infra/event_queue.h
           python3 build_kernel.py --target m31s
       - uses: actions/upload-artifact@v6
         with:
