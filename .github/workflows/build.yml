@@ -1,0 +1,22 @@
+name: build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu
+      - run: |
+          git clone --depth 1 -b lineage-24.0-KSUN https://github.com/Parbindar7/android_kernel_samsung_universal9611 kernel
+          cd kernel
+          git submodule update --init KernelSU-Next
+          git -C KernelSU-Next fetch --tags
+          git -C KernelSU-Next checkout v3.4.0-legacy
+          mkdir toolchain
+          curl -fL https://github.com/XSans0/WeebX-Clang/releases/download/WeebX-Clang-20.0.0git-release/WeebX-Clang-20.0.0git.tar.gz | tar xz -C toolchain
+          python3 build_kernel.py --target m31s
+      - uses: actions/upload-artifact@v6
+        with:
+          name: m31s-kernel
+          path: kernel/out/*.zip
